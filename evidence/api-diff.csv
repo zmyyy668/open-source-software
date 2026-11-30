@@ -1,0 +1,3 @@
+from_version,to_version,transform,parameter,change,before_kind,before_position,before_required,before_default,before_constructor,before_source_path,before_source_line,after_kind,after_position,after_required,after_default,after_constructor,after_source_path,after_source_line
+docs-0.16,docs-0.17,RandomResizedCrop,antialias,default_changed,positional_or_keyword,5,false,'warn',RandomResizedCrop,torchvision/transforms/v2/_geometry.py,284,positional_or_keyword,5,false,True,RandomResizedCrop,torchvision/transforms/v2/_geometry.py,261
+docs-0.16,docs-0.17,Resize,antialias,default_changed,positional_or_keyword,4,false,'warn',Resize,torchvision/transforms/v2/_geometry.py,165,positional_or_keyword,4,false,True,Resize,torchvision/transforms/v2/_geometry.py,147

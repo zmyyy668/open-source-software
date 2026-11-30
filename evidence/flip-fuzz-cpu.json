@@ -1,0 +1,36 @@
+{
+  "python": "3.12.14",
+  "torch": "2.11.0+cu128",
+  "torchvision": "0.26.0+cu128",
+  "device": "cpu",
+  "transform": "v2.RandomHorizontalFlip(p=1)",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "random_per_seed": 96,
+  "selected": 297,
+  "executed": 297,
+  "passed": 297,
+  "failure": null,
+  "properties": [
+    "single_flip_mirror",
+    "double_flip_identity",
+    "input_unchanged"
+  ],
+  "case_set_sha256": "f36d2a574cf626a2bd44924946027f97a391ed34f9a717b7f97d3b0ff4bed39a",
+  "directed_executed": 9,
+  "generated_executed": 288,
+  "coverage": {
+    "empty_target": 43,
+    "even_width": 139,
+    "has_edge_box": 214,
+    "has_single_pixel_box": 30,
+    "multiple_boxes": 195,
+    "non_square": 287,
+    "odd_width": 158,
+    "single_column": 8,
+    "single_row": 13
+  }
+}

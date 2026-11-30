@@ -1,0 +1,15 @@
+test_cli_writes_both_tables (test_compare_transforms.CompareTransformsTest.test_cli_writes_both_tables) ... ok
+test_compare_detects_presence_defaults_kind_and_common_order (test_compare_transforms.CompareTransformsTest.test_compare_detects_presence_defaults_kind_and_common_order) ... ok
+test_missing_package_fails_without_writing_evidence (test_compare_transforms.CompareTransformsTest.test_missing_package_fails_without_writing_evidence) ... ok
+test_reexport_inherited_constructor_and_all_parameter_kinds (test_compare_transforms.CompareTransformsTest.test_reexport_inherited_constructor_and_all_parameter_kinds) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.269s
+
+OK
+
+Three official documentation source sets: 93 signature rows, 2 changed defaults.
+Local installed TorchVision 0.26.0 source: 8/8 classes resolved.
+Inherited RandomHorizontalFlip constructor resolved to _RandomApplyTransform.
+Three fixed Git tags: 93 signature rows, 2 changed defaults.
+All Git-based parameter values agree with the official documentation extraction.
