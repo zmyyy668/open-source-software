@@ -70,9 +70,32 @@ TorchVision 的变换接口用于图像分类、目标检测与分割等任务�
 
 该实验在同一环境中隔离了一个参数的影响。棋盘格含有高频交替结构，测试结论限定在设置的图像、尺寸和插值模式。历史版本中的默认行为通过官方文档核验，跨版本同环境的数值对照仍可作为后续补充。
 
+### 4.4 水平翻转的属性模糊测试
+
+使用 TorchVision 0.26.0，在 CPU 上测试 `RandomHorizontalFlip(p=1)` 对同一结构中的图像、`XYXY` 检测框和实例掩码的同步变换。[11] 采用 Python 标准库 `random` 生成输入，以种子 42、123、2026 各生成 96 个样例，另加入 9 个定向边界样例。输入为三通道 `uint8` 图像，尺寸范围为高 1–24、宽 1–32。每个样例含 0–5 个画布内有效整数检测框，每个掩码由对应框覆盖的像素构造。
+
+每个样例检查三项属性。翻转一次后，图像列应倒序，检测框横坐标应变为 `(W-x_max, W-x_min)`，掩码应与独立构造的预期镜像坐标一致。翻转两次后，三种数据应恢复原值。两次调用结束后，输入本身应保持原值。测试同时检查检测框坐标格式和画布尺寸。
+
+| 统计项 | 样例数 |
+| --- | ---: |
+| 随机样例 / 定向样例 | 288 / 9 |
+| 执行 / 通过 | 297 / 297 |
+| 奇数宽度 / 偶数宽度 | 158 / 139 |
+| 至少含一个贴边框 | 214 |
+| 至少含一个单像素框 | 30 |
+| 空标注 | 43 |
+| 多框 | 195 |
+
+覆盖项可以重叠。相同种子复跑得到一致的结果文件，单样例 `42:3` 回放通过。用一个始终返回原输入的测试替身模拟错误实现时，单次翻转断言成功报错，说明这项断言可以识别不执行翻转的情况。本轮没有观察到可复现的上游功能缺陷，结论限于本机版本和测试覆盖的输入。生成脚本为 [fuzz_horizontal_flip.py](fuzz_horizontal_flip.py)，完整环境信息、覆盖计数和样例集指纹见 [flip-fuzz-cpu.json](evidence/flip-fuzz-cpu.json)。
+
+```text
+python fuzz_horizontal_flip.py --output evidence/flip-fuzz-cpu.json
+python fuzz_horizontal_flip.py --case 42:3
+```
+
 ## 5 结论
 
-静态分析器能够生成可追溯的构造参数清单与相邻版本差异。三个标签的样本中，两处变化集中在缩放相关变换的 `antialias` 默认值。CPU 试验给出了这一类改变影响像素输出的实例。历史发行版的运行时对照和上游模糊测试可在下一阶段补充。
+静态分析器能够生成可追溯的构造参数清单与相邻版本差异。三个标签的样本中，两处变化集中在缩放相关变换的 `antialias` 默认值。CPU 试验给出了这一类改变影响像素输出的实例。水平翻转测试为图像、检测框和掩码建立了可回放的属性检查，297 个合法输入样例均通过。
 
 ## 参考文献
 
@@ -86,3 +109,4 @@ TorchVision 的变换接口用于图像分类、目标检测与分割等任务�
 8. [TorchVision v0.15.2 几何变换源码](https://github.com/pytorch/vision/blob/fa99a5360fbcd1683311d57a76fcc0e7323a4c1e/torchvision/transforms/v2/_geometry.py)
 9. [TorchVision v0.16.2 几何变换源码](https://github.com/pytorch/vision/blob/c6f39778e636ec40a69bdbc74386818c57a65af3/torchvision/transforms/v2/_geometry.py)
 10. [TorchVision v0.17.2 几何变换源码](https://github.com/pytorch/vision/blob/c1d70fe1aa3f37ecdc809311f6c238df900dfd19/torchvision/transforms/v2/_geometry.py)
+11. [TorchVision 0.26 目标检测和分割变换示例](https://docs.pytorch.org/vision/0.26/auto_examples/transforms/plot_transforms_e2e.html)
