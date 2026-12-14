@@ -1,0 +1,7 @@
+version,commit,graph,modules,edges,cyclic_components,modules_in_cycles
+3.0.3,2a48dd898d72f1a119ee923996e70aa43da04ea4,module_top_level,25,65,0,0
+3.0.3,2a48dd898d72f1a119ee923996e70aa43da04ea4,with_type_checking,25,85,1,17
+3.1.0,84c0e2cf4e58655032930aeb200b979e3c6f5f32,module_top_level,25,64,0,0
+3.1.0,84c0e2cf4e58655032930aeb200b979e3c6f5f32,with_type_checking,25,84,1,17
+3.1.6,15206881c006c79667fe5154fe80c01c65410679,module_top_level,25,64,0,0
+3.1.6,15206881c006c79667fe5154fe80c01c65410679,with_type_checking,25,84,1,17
