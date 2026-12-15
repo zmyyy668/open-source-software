@@ -1,0 +1,17 @@
+﻿left,right,count,cosine
+src/flask/app.py,src/flask/ctx.py,3,0.387
+src/flask/app.py,src/flask/sessions.py,2,0.289
+src/flask/app.py,src/flask/templating.py,2,0.408
+src/flask/ctx.py,src/flask/templating.py,2,0.632
+src/flask/app.py,src/flask/sansio/app.py,2,0.236
+src/flask/app.py,src/flask/wrappers.py,1,0.289
+src/flask/cli.py,src/flask/helpers.py,1,0.224
+src/flask/cli.py,src/flask/sessions.py,1,0.25
+src/flask/helpers.py,src/flask/sessions.py,1,0.224
+src/flask/app.py,src/flask/testing.py,1,0.289
+src/flask/app.py,src/flask/helpers.py,1,0.129
+src/flask/ctx.py,src/flask/helpers.py,1,0.2
+src/flask/ctx.py,src/flask/sessions.py,1,0.224
+src/flask/sessions.py,src/flask/templating.py,1,0.354
+src/flask/sansio/app.py,src/flask/sessions.py,1,0.204
+src/flask/helpers.py,src/flask/sansio/app.py,1,0.183
