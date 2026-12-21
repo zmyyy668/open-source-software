@@ -1,0 +1,66 @@
+{
+  "tool": "verify_against_ast.py",
+  "environment": {
+    "python": "3.12.13",
+    "libcst": "1.10.0"
+  },
+  "baseline": "compare_transforms.py",
+  "scoped_classes": [
+    "CenterCrop",
+    "Pad",
+    "RandomAffine",
+    "RandomCrop",
+    "RandomHorizontalFlip",
+    "RandomResizedCrop",
+    "RandomRotation",
+    "Resize"
+  ],
+  "inputs": [
+    {
+      "tag": "v0.15.2",
+      "name": "vision-v0.15.2.zip",
+      "kind": "archive",
+      "bytes": 13500092,
+      "sha256": "757ae94af0e819afc59a7000fa31cce762096b0d5838ec569e757106bc0596c5"
+    },
+    {
+      "tag": "v0.16.2",
+      "name": "vision-v0.16.2.zip",
+      "kind": "archive",
+      "bytes": 13535330,
+      "sha256": "08c45bb15f27cd70ec9ec6af2cb3be0130694e7d785f04c80430323d934fd48a"
+    },
+    {
+      "tag": "v0.17.2",
+      "name": "vision-v0.17.2.zip",
+      "kind": "archive",
+      "bytes": 13498685,
+      "sha256": "6ccab06a494af6fbd524a37f7f823f8fa90f0aa236634df5d02a29ea48d6de75"
+    }
+  ],
+  "signature_rows": {
+    "ast_rows": 93,
+    "libcst_rows": 93,
+    "equal": true,
+    "mismatches_shown": 0,
+    "mismatches": []
+  },
+  "api_diff_rows": {
+    "ast_rows": 2,
+    "libcst_rows": 2,
+    "equal": true,
+    "mismatches_shown": 0,
+    "mismatches": []
+  },
+  "signatures_csv": {
+    "ast_sha256": "0ba930482e35bf2813987bf93ed7b980adde7e154550bd2705ea71576e3e6b68",
+    "libcst_sha256": "0ba930482e35bf2813987bf93ed7b980adde7e154550bd2705ea71576e3e6b68",
+    "byte_equal": true
+  },
+  "api_diff_csv": {
+    "ast_sha256": "50870c6cc5a1e62942ae8733916baa8f32978b250ce5fe38c6992f2480fe66ea",
+    "libcst_sha256": "50870c6cc5a1e62942ae8733916baa8f32978b250ce5fe38c6992f2480fe66ea",
+    "byte_equal": true
+  },
+  "passed": true
+}
