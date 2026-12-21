@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>RepoLens · 开源软件基础课程报告</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f2;font:15px/1.85 "Microsoft YaHei",sans-serif;color:#182f36}
+article{width:min(100%,210mm);margin:18px auto;background:white;padding:17mm 18mm;break-after:page}
+article:last-child{break-after:auto}h1{font-size:30px;line-height:1.45;margin:30px 0}h2{font-size:22px;border-bottom:2px solid #157357;padding-bottom:8px}h3{font-size:17px;margin:18px 0 5px}
+p{margin:6px 0 10px;text-align:justify}small,b,a{color:#006548}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid #c9d5d7}th{background:#e7f4ef}
+td[contenteditable]{height:38px;border:1px solid #c9d5d7}code{font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere}button{cursor:pointer;padding:8px 18px}aside{text-align:center;padding-top:12px}
+@page{size:A4;margin:16mm 18mm}@media print{body{background:white}article{width:auto;margin:0;padding:0}aside{display:none}}
+</style>
+<aside>可在表格内填写真实信息。刷新后填写内容会丢失，请直接打印或另存为 PDF。 <button onclick="print()">打印报告</button></aside>
+<article><small>2026 年开源软件基础　 /　课程大作业　　　　　　　　　01</small>
+<h1>基于 Git 历史与 Python 语法树的<br>开源项目维护热点分析</h1>
+<p><b>RepoLens　·　Flask 与 Requests 对照实验</b></p>
+<h3>摘要</h3>
+<p>审查时间有限时，开发者需要在变更频繁的文件和控制流复杂的文件之间安排优先级。本项目从两个 Python 仓库读取第一父提交历史，解析固定版本的函数定义，将文件变更次数与文件内最高函数分支分数相乘，形成候选审查清单。实验覆盖 43 个文件、657 个函数及方法。六组窗口中，变更次数与最高分支分数的 Spearman 秩相关系数为 0.4785 至 0.6158。两个项目的首位文件在各自三个窗口内保持一致，但其余文件次序随窗口而变。</p>
+<p><b>关键词</b>　开源软件演化　静态分析　共同变更　秩相关</p>
+<h3>成员及实际贡献　<small>组长 zmyyy668</small></h3>
+<table><tr><th>GitHub 账号</th><th>姓名</th><th>学号</th><th>本人完成的工作及提交记录</th></tr>
+<tr><td contenteditable>zmyyy668</td><td contenteditable></td><td contenteditable></td><td contenteditable></td></tr>
+<tr><td contenteditable>qdjia</td><td contenteditable></td><td contenteditable></td><td contenteditable></td></tr>
+<tr><td contenteditable>jin-tian666</td><td contenteditable></td><td contenteditable></td><td contenteditable></td></tr>
+<tr><td contenteditable>agrlovehc</td><td contenteditable></td><td contenteditable></td><td contenteditable></td></tr>
+<tr><td contenteditable>待补充</td><td contenteditable></td><td contenteditable></td><td contenteditable></td></tr></table>
+<h3>小组 GitHub 仓库</h3><a href="https://github.com/zmyyy668/open-source-software">https://github.com/zmyyy668/open-source-software</a>
+<p>本版程序与报告由 Codex 辅助生成。小组成员应据实登记独立完成的修改、复核与测试工作。</p>
+</article>
+<article><small>RepoLens　 /　设计与实现　　　　　　　　　02</small>
+<h2>1　需求分析</h2>
+<p>维护者需要回答三个问题。哪些文件反复变化？其中哪些函数包含较多分支？改变观察窗口后，审查顺序是否稳定？系统应能够读取本地仓库和公开 GitHub 项目，保留历史端点，并从文件排名追溯到函数限定名、起始行和具体提交。课程演示要求便于复查，本项目选择将数据与交互脚本一起写入离线页面。</p>
+<h2>2　系统设计</h2>
+<table><tr><th>阶段</th><th>主要输入</th><th>处理与输出</th></tr>
+<tr><td>样本采集</td><td>仓库、目录和版本</td><td>Git 对象、第一父提交序列</td></tr>
+<tr><td>静态分析</td><td>终点版本源码</td><td>函数限定名、物理行数、分支分数</td></tr>
+<tr><td>窗口统计</td><td>提交涉及的路径</td><td>变更频次、共同变更、排名、秩相关</td></tr>
+<tr><td>持久化与展示</td><td>分窗口统计结果</td><td>SQLite、CSV、JSON、离线 HTML</td></tr></table>
+<p>数据库名称为 qwerty。runs 表使用项目名、终点、目录、请求窗口和基线作为联合主键。各窗口在同一事务中写入，失败时整批回滚。可按批次 ID 只读恢复单窗口看板和表格。file_metrics 视图从 JSON 中展开文件记录，供跨批次查询。</p>
+<h2>3　实现方法</h2>
+<p>程序先固定终点，再沿第一父提交最多读取 N+1 个快照。最早一个只作基线。合并提交与第一父版本比较，避免重复计算分支上的中间步骤。仅统计终点仍存在并可解析的 Python 文件，每个路径在同一提交中最多计一次。至少触及一个入选文件的提交称为有效提交。月度统计按提交者日期分组，窗口内缺失月份补零。</p>
+<p>通过 ast.parse 解析源码。每个函数从 1 分开始，每个条件、循环、条件表达式、异常处理分支和布尔连接符加 1。遍历函数体时跳过嵌套定义，另行统计具名子函数。限定名保留类名及外层函数名。未计入推导式和模式匹配，故该分数仅为控制流复杂度的近似值。</p>
+</article>
+<article><small>RepoLens　 /　实验结果　　　　　　　　　03</small>
+<h2>4　实验设计与结果</h2>
+<p>设文件变更次数为 E，文件内函数最高分支分数为 B，无函数时 B 为 0。按 E × B 降序排序，同分按路径升序。对全部入选文件分别计算 E、B 的平均秩，再计算两组秩的 Pearson 相关系数，即 Spearman ρ。若任一序列为常量则不计算。相关性分析使用两项原始指标，避免把乘积与其组成项直接比较。</p>
+<table><tr><th>仓库</th><th>窗口</th><th>有效提交</th><th>ρ</th><th>首位得分</th><th>前五重合*</th></tr>
+<tr><td>Flask</td><td>50</td><td>27</td><td>0.5387</td><td>192</td><td>4/5</td></tr>
+<tr><td>Flask</td><td>100</td><td>50</td><td>0.6158</td><td>352</td><td>5/5</td></tr>
+<tr><td>Flask</td><td>200</td><td>83</td><td>0.5187</td><td>512</td><td>5/5</td></tr>
+<tr><td>Requests</td><td>50</td><td>19</td><td>0.4785</td><td>189</td><td>5/5</td></tr>
+<tr><td>Requests</td><td>100</td><td>37</td><td>0.5667</td><td>231</td><td>5/5</td></tr>
+<tr><td>Requests</td><td>200</td><td>67</td><td>0.5589</td><td>294</td><td>5/5</td></tr></table>
+<small>* 与同项目 200 次窗口前五名取交集，不考虑次序。</small>
+<h3>4.1　分支最多的函数所在文件是否排在首位？</h3>
+<p>Flask 的 24 个文件共包含 389 个函数及方法。sansio/blueprints.py 的 register 在第 273 行，分支分数为 22，所在文件在 200 次窗口中只变更 4 次，得分 88。app.py 的 make_response 位于第 1267 行，分支分数为 16。文件变更了 32 次，以 512 分排在首位。文件级变更无法直接归因于 make_response。</p>
+<h3>4.2　稳定的前五名是否意味着排序不变？</h3>
+<p>Requests 的 19 个文件包含 268 个函数及方法。models.py 在三个窗口中均居首位。adapters.py 在 50 次窗口中以 38 分位列第四，在 200 次窗口中以 285 分升至第二。两个窗口的前五名集合相同。仅报告集合重合率会遗漏这一变化。</p>
+<h3>4.3　共同变更</h3>
+<p>Flask 中 app.py 与 sansio/app.py 在最长窗口内共同变更 9 次，分别变更 32 和 18 次。余弦相似度为 9 / √(32 × 18) = 0.375。审查时可检查两者接口是否同步调整。共同提交本身不能证明存在代码依赖。</p>
+</article>
+<article><small>RepoLens　 /　验证与讨论　　　　　　　　　04</small>
+<h2>5　测试与复现</h2>
+<p>运行环境为 Windows、Python 3.14.4、Git 2.54.0。样本来自两个项目的公开仓库。终点版本与源码目录如下，完整基线和终点保存在各窗口的 sample.csv 中。</p>
+<p><a href="https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e/src/flask">pallets/flask　src/flask</a><br><code>49943b5a94413a530761350f04e896f76e8d620e</code></p>
+<p><a href="https://github.com/psf/requests/tree/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests">psf/requests　src/requests</a><br><code>76dfda3dbbe33933fa68700320ad889a3b97aa6a</code></p>
+<table><tr><th>测试</th><th>检查方法</th><th>结果</th></tr>
+<tr><td>RepoLens 单元与集成测试</td><td>嵌套函数、合并历史、短历史、整批回滚、只读恢复、异常数据校验等</td><td>19 项通过</td></tr>
+<tr><td>逐文件复核</td><td>逐一调用 git rev-list --first-parent --count，与批量日志统计对照</td><td>129 项一致</td></tr>
+<tr><td>浏览器回归</td><td>Chrome 离线加载、六档宽度、文件详情、切换、筛选、下载、对比</td><td>通过</td></tr></table>
+<p>按照 REPOLENS.md 下载两个仓库后执行 python demo.py 生成六组数据，再执行 python verify.py 复核路径频次。python -m unittest -v 可在没有样本仓库时验证算法。执行 python manage.py check 检验指标与发布文件的一致性，执行 node smoke.cjs 验证浏览器交互。</p>
+<h2>6　结论与局限</h2>
+<p>两个项目在样本期内都呈正秩相关。较长窗口保留了短期内变更较少但曾频繁调整的文件。若审查时间仅够覆盖一个文件，可优先阅读 Flask 的 app.py 和 Requests 的 models.py，再结合近期提交判断具体函数。</p>
+<p>三个窗口相互嵌套，项目覆盖的日历时间不同，不能将六组观测视为独立样本。按终点路径筛选会遗漏已删除文件及改名前历史；按第一父提交统计的署名可能集中于合并者。文件规模也可能同时影响两项指标。后续可按规模分层，逐版本匹配函数，并使用独立缺陷记录检验排序价值。</p>
+</article></html>

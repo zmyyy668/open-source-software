@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="page-type" content="software"><meta name="site-kind" content="software">
+<title>RepoLens · 仓库分析</title>
+<style>/*STYLE*/</style>
+<body>
+<a href="#main" class="skip">跳到分析结果</a>
+<header><div class="wrap">
+<strong class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10 16 3l12 7-12 7z" fill="#b7f3d8"/><path d="m4 16 12 7 12-7M4 22l12 7 12-7"/></svg>RepoLens</strong>
+<nav aria-label="分析视图"></nav>
+<button id="guide">指标说明</button>
+</div></header>
+<main id="main" class="wrap">
+<div class="heading">
+<div class="row"><select id="project" aria-label="选择仓库"></select><code id="version"></code></div>
+<div class="row"><div id="windows" class="seg"></div><button id="export">↓　导出 CSV</button></div>
+</div>
+<div id="notice"></div>
+<div id="content"></div>
+<footer></footer>
+</main>
+<dialog><div class="bar"><strong id="title"></strong><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*SCRIPT*/</script>
+</body></html>

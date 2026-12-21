@@ -1,0 +1,8 @@
+__pycache__/
+*.sqlite*
+output/
+.playwright-cli/
+.taste-skill/
+report/
+results/
+

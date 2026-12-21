@@ -1,3 +1,12 @@
+# 开源软件演化分析
+
+本仓库包含两项可分别复现的研究。所有命令均在仓库根目录执行。
+
+- [TorchVision 图像变换 API 演化分析](#基于-python-ast-的-torchvision-图像变换-api-演化分析) · [报告初稿](course-report-draft.md) · [实验记录](evidence/)
+- [RepoLens 仓库维护热点分析](REPOLENS.md) · [离线看板](demo/index.html) · [课程报告](report.html) · [分工与提交教程](TEAM.md)
+
+克隆仓库后用浏览器打开 HTML 文件。运行 `python -m unittest -v` 可检查两个模块的标准库测试。
+
 # 基于 Python AST 的 TorchVision 图像变换 API 演化分析
 
 课程作业分析 TorchVision `transforms.v2` 在 `v0.15.2`、`v0.16.2` 和 `v0.17.2` 的八个常用几何变换类，比较公开构造函数的参数、种类、顺序和默认值。分析阶段只读取 Python 源码，运行时实验使用独立环境。
