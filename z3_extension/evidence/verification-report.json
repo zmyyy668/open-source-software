@@ -1,0 +1,74 @@
+{
+  "tool": "z3-solver symbolic equivalence verification",
+  "scope": "torchvision.transforms.v2 几何变换坐标语义（水平/垂直翻转、中心裁剪）",
+  "method": "整数算术全称量化证明，反例来自 Not(formula) 的可满足模型",
+  "z3_version": "5.5.0",
+  "python_version": "3.14.4",
+  "summary": {
+    "total": 8,
+    "proved": 7,
+    "counterexamples": 1,
+    "all_expected_outcomes": true
+  },
+  "properties": [
+    {
+      "id": "hflip_image_involution",
+      "description": "水平翻转两次恢复原列坐标（图像对合）",
+      "expect_valid": true,
+      "proved": true,
+      "counterexample": null
+    },
+    {
+      "id": "vflip_image_involution",
+      "description": "垂直翻转两次恢复原行坐标（图像对合）",
+      "expect_valid": true,
+      "proved": true,
+      "counterexample": null
+    },
+    {
+      "id": "hflip_vflip_commute",
+      "description": "水平翻转与垂直翻转组合可交换（两种顺序得到相同坐标）",
+      "expect_valid": true,
+      "proved": true,
+      "counterexample": null
+    },
+    {
+      "id": "hflip_bbox_involution",
+      "description": "检测框水平翻转两次恢复原框（框对合）",
+      "expect_valid": true,
+      "proved": true,
+      "counterexample": null
+    },
+    {
+      "id": "hflip_bbox_width_preserved",
+      "description": "检测框水平翻转保持框宽不变",
+      "expect_valid": true,
+      "proved": true,
+      "counterexample": null
+    },
+    {
+      "id": "hflip_bbox_validity",
+      "description": "合法检测框翻转后仍是合法检测框",
+      "expect_valid": true,
+      "proved": true,
+      "counterexample": null
+    },
+    {
+      "id": "centercrop_idempotent_size",
+      "description": "CenterCrop 输出边长幂等（再裁一次结果不变）",
+      "expect_valid": true,
+      "proved": true,
+      "counterexample": null
+    },
+    {
+      "id": "hflip_image_identity_negative",
+      "description": "反例演示：假设“水平翻转等于恒等”（有意写错，应被反例推翻）",
+      "expect_valid": false,
+      "proved": false,
+      "counterexample": {
+        "W": "2",
+        "x": "1"
+      }
+    }
+  ]
+}

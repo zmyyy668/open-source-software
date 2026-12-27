@@ -1,0 +1,11 @@
+test_all_correct_properties_are_proved (test_symbolic_equivalence.SymbolicEquivalenceTest.test_all_correct_properties_are_proved) ... ok
+test_cli_writes_json_and_markdown (test_symbolic_equivalence.SymbolicEquivalenceTest.test_cli_writes_json_and_markdown) ... ok
+test_markdown_renders_one_row_per_property (test_symbolic_equivalence.SymbolicEquivalenceTest.test_markdown_renders_one_row_per_property) ... ok
+test_negative_control_yields_counterexample (test_symbolic_equivalence.SymbolicEquivalenceTest.test_negative_control_yields_counterexample) ... ok
+test_report_summary_counts_match_results (test_symbolic_equivalence.SymbolicEquivalenceTest.test_report_summary_counts_match_results) ... ok
+test_z3_is_importable_and_versioned (test_symbolic_equivalence.SymbolicEquivalenceTest.test_z3_is_importable_and_versioned) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.276s
+
+OK
