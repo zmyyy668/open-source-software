@@ -1,0 +1,14 @@
+test_antialias_diff_detected_on_resize_family (test_cross_version_diff.CrossVersionDiffTest.test_antialias_diff_detected_on_resize_family) ... ok
+test_build_snapshot_is_deterministic (test_cross_version_diff.CrossVersionDiffTest.test_build_snapshot_is_deterministic) ... ok
+test_cli_writes_snapshots_and_diff (test_cross_version_diff.CrossVersionDiffTest.test_cli_writes_snapshots_and_diff) ... ok
+test_inputs_are_version_independent (test_cross_version_diff.CrossVersionDiffTest.test_inputs_are_version_independent) ... ok
+test_non_antialias_recipes_are_unchanged (test_cross_version_diff.CrossVersionDiffTest.test_non_antialias_recipes_are_unchanged) ... ok
+test_pixelwise_diff_reproduces_report_number (test_cross_version_diff.CrossVersionDiffTest.test_pixelwise_diff_reproduces_report_number) ... ok
+test_signature_is_stable (test_cross_version_diff.CrossVersionDiffTest.test_signature_is_stable) ... ok
+test_snapshot_matches_golden_baseline (test_cross_version_diff.CrossVersionDiffTest.test_snapshot_matches_golden_baseline)
+语义回归：当前版本的 antialias=true 快照应与固化基线逐字节一致。 ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 4.605s
+
+OK
