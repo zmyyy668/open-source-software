@@ -1,0 +1,13 @@
+test_check_functions_direct (test_fuzz_transforms.FuzzTransformsTest.test_check_functions_direct) ... ok
+test_cli_writes_json_and_markdown (test_fuzz_transforms.FuzzTransformsTest.test_cli_writes_json_and_markdown) ... ok
+test_make_boxes_are_valid_xyxy (test_fuzz_transforms.FuzzTransformsTest.test_make_boxes_are_valid_xyxy) ... ok
+test_make_image_is_deterministic (test_fuzz_transforms.FuzzTransformsTest.test_make_image_is_deterministic) ... ok
+test_make_masks_cover_boxes (test_fuzz_transforms.FuzzTransformsTest.test_make_masks_cover_boxes) ... ok
+test_negative_control_finds_counterexample (test_fuzz_transforms.FuzzTransformsTest.test_negative_control_finds_counterexample) ... ok
+test_report_summary_counts (test_fuzz_transforms.FuzzTransformsTest.test_report_summary_counts) ... ok
+test_valid_properties_find_no_violation_with_small_fuzz (test_fuzz_transforms.FuzzTransformsTest.test_valid_properties_find_no_violation_with_small_fuzz) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.862s
+
+OK
