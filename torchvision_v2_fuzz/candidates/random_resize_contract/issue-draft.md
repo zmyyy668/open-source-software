@@ -22,6 +22,17 @@ Observed on torchvision 0.29.1, 0.29.2, and nightly 0.30.0.dev20261227 (torch 2.
 
 ```text
 (1, 2, 4)
+Traceback (most recent call last):
+  File "repro.py", line 40, in main
+    out = v2.RandomResize(3, 3, interpolation="nearest", antialias=None)(image)
+  File "torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "torchvision/transforms/v2/_transform.py", line 64, in forward
+    params = self.make_params(
+  File "torchvision/transforms/v2/_geometry.py", line 1457, in make_params
+    size = int(torch.randint(self.min_size, self.max_size, ()))
 RuntimeError: random_ expects 'from' to be less than 'to', but got from=3 >= to=3
 ```
 

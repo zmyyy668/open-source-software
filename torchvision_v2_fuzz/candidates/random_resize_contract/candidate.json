@@ -23,7 +23,8 @@
   "classification": "documented_contract_mismatch_and_boundary_validation_candidate",
   "upstream_tests": "TestRandomResize::test_make_params asserts one-element params['size'] and min_size <= size < max_size; shorter-edge and half-open behavior is intentional under tests",
   "duplicate_search": "No existing issue or PR reporting this RandomResize document/equal-bounds problem was found; historical PRs #6561 and #7303 are unrelated",
-  "disposition": "issue_draft_prepared_no_silent_behavior_change",
-  "upstream_issue_url": null,
-  "upstream_pr_url": null
+  "disposition": "submitted_upstream_issue_for_contract_and_validation_clarification",
+  "upstream_issue_url": "https://github.com/pytorch/vision/issues/9811",
+  "upstream_pr_url": null,
+  "pr_decision": "not submitted: upstream tests intentionally assert the current shorter-edge/half-open behavior, so a behavior-changing fix requires maintainer direction; this is not a clear local bug fix"
 }
