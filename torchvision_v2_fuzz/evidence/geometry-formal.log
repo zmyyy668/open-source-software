@@ -1,0 +1,49 @@
+[1/24] CenterCrop: geometry.center_crop.centered_pixels
+  pass (budget=300, generated_calls=300, directed=0)
+[2/24] ElasticTransform: geometry.elastic.zero_displacement_identity
+  pass (budget=300, generated_calls=300, directed=0)
+[3/24] FiveCrop: geometry.five_crop.exact_views
+  pass (budget=300, generated_calls=300, directed=0)
+[4/24] Pad: geometry.pad.constant_reference
+  pass (budget=300, generated_calls=300, directed=0)
+[5/24] Pad: geometry.pad.boundary_constant
+  pass (budget=1000, generated_calls=1000, directed=3)
+[6/24] RandomAffine: geometry.affine.zero_degrees_identity
+  pass (budget=300, generated_calls=300, directed=0)
+[7/24] RandomCrop: geometry.random_crop.contiguous_pixels
+  pass (budget=300, generated_calls=300, directed=0)
+[8/24] RandomHorizontalFlip: geometry.hflip.xyxy_mask_roundtrip
+  pass (budget=300, generated_calls=300, directed=0)
+[9/24] RandomHorizontalFlip: geometry.hflip.boundary_xyxy_keypoints
+  pass (budget=1000, generated_calls=1000, directed=4)
+[10/24] RandomIoUCrop: geometry.iou_crop.sanitized
+  pass (budget=300, generated_calls=300, directed=0)
+[11/24] RandomIoUCrop: geometry.iou_crop.boundary_sanitized
+  pass (budget=1000, generated_calls=1000, directed=3)
+[12/24] RandomPerspective: geometry.perspective.zero_distortion_identity
+  pass (budget=300, generated_calls=300, directed=0)
+[13/24] RandomResize: geometry.random_resize.square_in_range
+  counterexample (budget=300, generated_calls=22, directed=0)
+[14/24] RandomResize: geometry.random_resize.equal_bounds
+  counterexample (budget=300, generated_calls=53, directed=0)
+[15/24] RandomResizedCrop: geometry.resized_crop.full_region_identity
+  pass (budget=300, generated_calls=300, directed=0)
+[16/24] RandomRotation: geometry.rotation.zero_degrees_identity
+  pass (budget=300, generated_calls=300, directed=0)
+[17/24] RandomShortestSize: geometry.shortest_size.exact_reference
+  pass (budget=300, generated_calls=300, directed=0)
+[18/24] RandomVerticalFlip: geometry.vflip.xyxy_mask_roundtrip
+  pass (budget=300, generated_calls=300, directed=0)
+[19/24] RandomVerticalFlip: geometry.vflip.boundary_xyxy_keypoints
+  pass (budget=1000, generated_calls=1000, directed=4)
+[20/24] RandomZoomOut: geometry.zoom_out.fixed_side_shape
+  pass (budget=300, generated_calls=300, directed=0)
+[21/24] Resize: geometry.resize.nearest_reference
+  pass (budget=300, generated_calls=300, directed=0)
+[22/24] Resize: geometry.resize.boundary_nearest_reference
+  pass (budget=1000, generated_calls=1000, directed=4)
+[23/24] ScaleJitter: geometry.scale_jitter.fixed_scale_square
+  pass (budget=300, generated_calls=300, directed=0)
+[24/24] TenCrop: geometry.ten_crop.exact_views
+  pass (budget=300, generated_calls=300, directed=0)
+{"pass": 22, "counterexample": 2, "harness_error": 0}

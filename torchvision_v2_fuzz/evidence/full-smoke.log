@@ -1,0 +1,89 @@
+[1/44] ColorJitter: color.jitter.fixed_half_brightness
+  pass (budget=25, generated_calls=25, directed=0)
+[2/44] Grayscale: color.grayscale.luminance
+  pass (budget=25, generated_calls=25, directed=0)
+[3/44] RandomAdjustSharpness: color.adjust_sharpness.identity_factor
+  pass (budget=25, generated_calls=25, directed=0)
+[4/44] RandomAutocontrast: color.autocontrast.disabled_identity
+  pass (budget=25, generated_calls=25, directed=0)
+[5/44] RandomChannelPermutation: color.channel_permutation.bijection
+  pass (budget=25, generated_calls=25, directed=0)
+[6/44] RandomEqualize: color.equalize.disabled_identity
+  pass (budget=25, generated_calls=25, directed=0)
+[7/44] RandomGrayscale: color.random_grayscale.enabled_luminance
+  pass (budget=25, generated_calls=25, directed=0)
+[8/44] RandomInvert: color.invert.enabled_complement
+  pass (budget=25, generated_calls=25, directed=0)
+[9/44] RandomPhotometricDistort: color.photometric_distort.disabled_identity
+  pass (budget=25, generated_calls=25, directed=0)
+[10/44] RandomPosterize: color.posterize.bitmask_reference
+  pass (budget=25, generated_calls=25, directed=0)
+[11/44] RandomSolarize: color.solarize.threshold_reference
+  pass (budget=25, generated_calls=25, directed=0)
+[12/44] RGB: color.rgb.rgb_passthrough
+  pass (budget=25, generated_calls=25, directed=0)
+[13/44] ConvertImageDtype: misc.convert_image_dtype.uint8_to_float
+  pass (budget=25, generated_calls=25, directed=0)
+[14/44] GaussianBlur: misc.gaussian_blur.unit_kernel_identity
+  pass (budget=25, generated_calls=25, directed=0)
+[15/44] GaussianNoise: misc.gaussian_noise.zero_sigma_identity
+  pass (budget=25, generated_calls=25, directed=0)
+[16/44] Identity: misc.identity.value_and_type
+  pass (budget=25, generated_calls=25, directed=0)
+[17/44] Lambda: misc.lambda.type_selective
+  pass (budget=25, generated_calls=25, directed=0)
+[18/44] LinearTransformation: misc.linear_transformation.exact_formula
+  pass (budget=25, generated_calls=25, directed=2)
+[19/44] Normalize: misc.normalize.exact_formula
+  pass (budget=25, generated_calls=25, directed=0)
+[20/44] SanitizeBoundingBoxes: misc.sanitize_bboxes.filters_invalid_and_labels
+  pass (budget=25, generated_calls=25, directed=0)
+[21/44] SanitizeKeyPoints: misc.sanitize_keypoints.filters_outside
+  pass (budget=25, generated_calls=25, directed=0)
+[22/44] ToDtype: misc.to_dtype.scale_and_cast
+  pass (budget=25, generated_calls=25, directed=0)
+[23/44] CutMix: augmentation.cutmix.batch_label_invariants
+  pass (budget=25, generated_calls=25, directed=0)
+[24/44] JPEG: augmentation.jpeg.shape_dtype_range
+  pass (budget=25, generated_calls=25, directed=0)
+[25/44] MixUp: augmentation.mixup.convex_and_labels
+  pass (budget=25, generated_calls=25, directed=0)
+[26/44] RandomErasing: augmentation.random_erasing.erases_pixels
+  pass (budget=25, generated_calls=25, directed=0)
+[27/44] AugMix: auto_augmentation.augmix.valid_output
+  pass (budget=25, generated_calls=25, directed=0)
+[28/44] AutoAugment: auto_augmentation.auto_augment.valid_output
+  pass (budget=25, generated_calls=25, directed=0)
+[29/44] RandAugment: auto_augmentation.rand_augment.valid_output
+  pass (budget=25, generated_calls=25, directed=0)
+[30/44] TrivialAugmentWide: auto_augmentation.trivial.valid_output
+  pass (budget=25, generated_calls=25, directed=0)
+[31/44] Compose: container.compose.ordered_application
+  pass (budget=25, generated_calls=25, directed=0)
+[32/44] RandomApply: container.random_apply.extreme_probabilities
+  pass (budget=25, generated_calls=25, directed=0)
+[33/44] RandomChoice: container.random_choice.one_hot_selection
+  pass (budget=25, generated_calls=25, directed=0)
+[34/44] RandomOrder: container.random_order.permutation_membership
+  pass (budget=25, generated_calls=25, directed=0)
+[35/44] ClampBoundingBoxes: meta.clamp_bboxes.within_canvas
+  pass (budget=25, generated_calls=25, directed=0)
+[36/44] ClampKeyPoints: meta.clamp_keypoints.within_canvas
+  pass (budget=25, generated_calls=25, directed=0)
+[37/44] ConvertBoundingBoxFormat: meta.convert_bboxes.exact_format_math
+  pass (budget=25, generated_calls=25, directed=0)
+[38/44] SetClampingMode: meta.set_clamping_mode.attribute_only
+  pass (budget=25, generated_calls=25, directed=0)
+[39/44] PILToTensor: type_conversion.pil_to_tensor.values
+  pass (budget=25, generated_calls=25, directed=0)
+[40/44] ToImage: type_conversion.to_image.wraps_without_changes
+  pass (budget=25, generated_calls=25, directed=0)
+[41/44] ToPILImage: type_conversion.to_pil_image.values
+  pass (budget=25, generated_calls=25, directed=0)
+[42/44] ToPureTensor: type_conversion.to_pure_tensor.unwraps
+  pass (budget=25, generated_calls=25, directed=0)
+[43/44] UniformTemporalSubsample: temporal.uniform_subsample.frame_provenance
+  pass (budget=25, generated_calls=25, directed=0)
+[44/44] ToTensor: deprecated.to_tensor.pil_conversion
+  pass (budget=25, generated_calls=25, directed=0)
+{"pass": 44, "counterexample": 0, "harness_error": 0}

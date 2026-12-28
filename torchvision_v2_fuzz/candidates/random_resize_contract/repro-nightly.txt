@@ -1,0 +1,32 @@
+python: 3.14.4
+torch: 2.14.1+cpu
+torchvision: 0.30.0.dev20261227+cpu
+
+Case 1: documented square output
+input shape: (1, 1, 2)
+output shape: (1, 2, 4)
+Traceback (most recent call last):
+  File "C:\Users\zmy\Desktop\kyrj\repo\torchvision_v2_fuzz\candidates\random_resize_contract\repro.py", line 32, in main
+    assert tuple(out.shape) == (1, 2, 2), f"expected (1, 2, 2), got {tuple(out.shape)}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: expected (1, 2, 2), got (1, 2, 4)
+
+Case 2: min_size == max_size is a valid closed interval
+Traceback (most recent call last):
+  File "C:\Users\zmy\Desktop\kyrj\repo\torchvision_v2_fuzz\candidates\random_resize_contract\repro.py", line 40, in main
+    out = v2.RandomResize(3, 3, interpolation="nearest", antialias=None)(image)
+  File "C:\Users\zmy\Desktop\kyrj\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\zmy\Desktop\kyrj\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\zmy\Desktop\kyrj\.nightly\torchvision\transforms\v2\_transform.py", line 64, in forward
+    params = self.make_params(
+        [inpt for (inpt, needs_transform) in zip(flat_inputs, needs_transform_list) if needs_transform]
+    )
+  File "C:\Users\zmy\Desktop\kyrj\.nightly\torchvision\transforms\v2\_geometry.py", line 1457, in make_params
+    size = int(torch.randint(self.min_size, self.max_size, ()))
+               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: random_ expects 'from' to be less than 'to', but got from=3 >= to=3
+
+failures: 2
