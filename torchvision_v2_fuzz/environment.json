@@ -1,0 +1,30 @@
+{
+  "course_repository_baseline": "05ce9c6cd024dcf300f4e8556a813c0ae051446f",
+  "torchvision_release": "v0.29.1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "python": "3.14.4",
+  "python_implementation": "CPython",
+  "torch": "2.14.1+cpu",
+  "torchvision": "0.29.1+cpu",
+  "hypothesis": "6.179.0",
+  "device": "cpu",
+  "packages": {
+    "filelock": "4.6.1",
+    "fsspec": "2026.9.0",
+    "hypothesis": "6.179.0",
+    "Jinja2": "3.1.6",
+    "MarkupSafe": "3.0.3",
+    "mpmath": "1.3.0",
+    "networkx": "3.7",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "setuptools": "78.1.0",
+    "sortedcontainers": "2.4.0",
+    "sympy": "1.14.0",
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.1+cpu",
+    "typing_extensions": "4.16.0"
+  },
+  "environment_note": "TORCHDYNAMO_DISABLE=1 is set by the package to avoid an optional torch 2.14.1 Dynamo import failure on Python 3.14; transforms and evidence do not use torch.compile."
+}

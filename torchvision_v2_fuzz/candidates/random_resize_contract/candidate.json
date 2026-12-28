@@ -1,0 +1,29 @@
+{
+  "id": "random_resize_contract",
+  "transform": "RandomResize",
+  "hypothesis_properties": [
+    "geometry.random_resize.square_in_range",
+    "geometry.random_resize.equal_bounds"
+  ],
+  "minimized_examples": {
+    "geometry.random_resize.square_in_range": [1, 2, 2, 3],
+    "geometry.random_resize.equal_bounds": [1, 1, 1, 0]
+  },
+  "observed": {
+    "shape_case": [1, 2, 4],
+    "shape_expected_from_doc": [1, 2, 2],
+    "equal_bounds": "RuntimeError: random_ expects 'from' to be less than 'to', but got from=3 >= to=3"
+  },
+  "versions_reproduced": [
+    "0.29.1+cpu",
+    "0.29.2+cpu",
+    "0.30.0.dev20261227+cpu"
+  ],
+  "upstream_main_commit": "4174d08e42fb04453a373a1208bb086913347adf",
+  "classification": "documented_contract_mismatch_and_boundary_validation_candidate",
+  "upstream_tests": "TestRandomResize::test_make_params asserts one-element params['size'] and min_size <= size < max_size; shorter-edge and half-open behavior is intentional under tests",
+  "duplicate_search": "No existing issue or PR reporting this RandomResize document/equal-bounds problem was found; historical PRs #6561 and #7303 are unrelated",
+  "disposition": "issue_draft_prepared_no_silent_behavior_change",
+  "upstream_issue_url": null,
+  "upstream_pr_url": null
+}

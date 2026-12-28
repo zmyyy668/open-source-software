@@ -1,0 +1,19 @@
+..\.venv\Scripts\python.exe : test_actual_installed_exports_are_callable (__main__.HarnessTest.test_actual_installed_ex
+ports_are_callable) ... ok
+所在位置 行:1 字符: 159
++ ... ISABLE='1'; ..\.venv\Scripts\python.exe -m torchvision_v2_fuzz.test_h ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_actual_ins...allable) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+test_controls_detect_and_shrink_known_counterexamples (__main__.HarnessTest.test_controls_detect_and_shrink_known_count
+erexamples) ... ok
+test_every_inventory_row_maps_to_a_property_and_check (__main__.HarnessTest.test_every_inventory_row_maps_to_a_property
+_and_check) ... ok
+test_inventory_matches_fixed_denominator (__main__.HarnessTest.test_inventory_matches_fixed_denominator) ... ok
+test_manifest_contains_all_properties (__main__.HarnessTest.test_manifest_contains_all_properties) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.271s
+
+OK

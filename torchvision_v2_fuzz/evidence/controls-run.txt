@@ -1,0 +1,42 @@
+{
+  "created_at": "2026-12-28T03:53:59.598772+00:00",
+  "environment": {
+    "python": "3.14.4",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.1+cpu",
+    "hypothesis": "6.179.0",
+    "device": "cpu"
+  },
+  "included_in_defect_statistics": false,
+  "all_controls_detected_and_shrunk": true,
+  "elapsed_seconds": 0.2113,
+  "controls": [
+    {
+      "id": "integer_lower_bound",
+      "expected_minimum": 7,
+      "observed_minimum": 7,
+      "detected": true,
+      "shrunk_as_expected": true,
+      "calls": 12
+    },
+    {
+      "id": "unchanged_image_flip",
+      "expected_minimum": 2,
+      "observed_minimum": 2,
+      "detected": true,
+      "shrunk_as_expected": true,
+      "calls": 6
+    },
+    {
+      "id": "off_by_one_xyxy_flip",
+      "expected_minimum": 3,
+      "observed_minimum": 3,
+      "detected": true,
+      "shrunk_as_expected": true,
+      "calls": 6
+    }
+  ]
+}

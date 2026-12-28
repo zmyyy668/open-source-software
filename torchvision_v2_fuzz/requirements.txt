@@ -1,0 +1,4 @@
+# Install the CPU wheels from https://download.pytorch.org/whl/cpu.
+torch==2.14.1
+torchvision==0.29.1
+hypothesis==6.179.0

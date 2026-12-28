@@ -1,0 +1,1136 @@
+{
+  "schema_version": 1,
+  "code_sha256": "ceb5eed989339083feb3ad568173b0c6d674a1871c64659212839ccc3e499baf",
+  "environment": {
+    "python": "3.14.4",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.1+cpu",
+    "hypothesis": "6.179.0",
+    "device": "cpu"
+  },
+  "summary": {
+    "denominator": 62,
+    "covered_names": 62,
+    "formal_properties": 68,
+    "pass": 66,
+    "counterexample": 2,
+    "harness_error": 0
+  },
+  "rows": [
+    {
+      "name": "CenterCrop",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "size",
+      "properties": [
+        {
+          "property": "geometry.center_crop.centered_pixels",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ElasticTransform",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "alpha, sigma, interpolation",
+      "properties": [
+        {
+          "property": "geometry.elastic.zero_displacement_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": "small-image limits handled separately"
+    },
+    {
+      "name": "FiveCrop",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "size",
+      "properties": [
+        {
+          "property": "geometry.five_crop.exact_views",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "Pad",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "padding, fill",
+      "properties": [
+        {
+          "property": "geometry.pad.constant_reference",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        },
+        {
+          "property": "geometry.pad.boundary_constant",
+          "status": "pass",
+          "budget": 1000,
+          "generated_calls": 1000,
+          "directed_calls": 3,
+          "counterexample": null
+        }
+      ],
+      "note": "constant mode; boundary adds signed padding"
+    },
+    {
+      "name": "RandomAffine",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "degrees, interpolation",
+      "properties": [
+        {
+          "property": "geometry.affine.zero_degrees_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomCrop",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "size",
+      "properties": [
+        {
+          "property": "geometry.random_crop.contiguous_pixels",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomHorizontalFlip",
+      "group": "geometry",
+      "inputs": "CPU Tensor, BoundingBoxes, Mask, KeyPoints",
+      "parameters": "p, width",
+      "properties": [
+        {
+          "property": "geometry.hflip.xyxy_mask_roundtrip",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        },
+        {
+          "property": "geometry.hflip.boundary_xyxy_keypoints",
+          "status": "pass",
+          "budget": 1000,
+          "generated_calls": 1000,
+          "directed_calls": 4,
+          "counterexample": null
+        }
+      ],
+      "note": "p=1 for exact tests"
+    },
+    {
+      "name": "RandomIoUCrop",
+      "group": "geometry",
+      "inputs": "CPU Tensor/tv_tensors.Image, BoundingBoxes, labels",
+      "parameters": "sampler_options, trials",
+      "properties": [
+        {
+          "property": "geometry.iou_crop.sanitized",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        },
+        {
+          "property": "geometry.iou_crop.boundary_sanitized",
+          "status": "pass",
+          "budget": 1000,
+          "generated_calls": 1000,
+          "directed_calls": 3,
+          "counterexample": null
+        }
+      ],
+      "note": "always followed by SanitizeBoundingBoxes"
+    },
+    {
+      "name": "RandomPerspective",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "distortion_scale, p, interpolation",
+      "properties": [
+        {
+          "property": "geometry.perspective.zero_distortion_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomResize",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "min_size, max_size",
+      "properties": [
+        {
+          "property": "geometry.random_resize.square_in_range",
+          "status": "counterexample",
+          "budget": 300,
+          "generated_calls": 22,
+          "directed_calls": 0,
+          "counterexample": [
+            1,
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "property": "geometry.random_resize.equal_bounds",
+          "status": "counterexample",
+          "budget": 300,
+          "generated_calls": 53,
+          "directed_calls": 0,
+          "counterexample": [
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "note": "second property is a separately triaged edge candidate"
+    },
+    {
+      "name": "RandomResizedCrop",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "size, scale, ratio, interpolation",
+      "properties": [
+        {
+          "property": "geometry.resized_crop.full_region_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomRotation",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "degrees, interpolation",
+      "properties": [
+        {
+          "property": "geometry.rotation.zero_degrees_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomShortestSize",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "min_size, interpolation",
+      "properties": [
+        {
+          "property": "geometry.shortest_size.exact_reference",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomVerticalFlip",
+      "group": "geometry",
+      "inputs": "CPU Tensor, BoundingBoxes, Mask, KeyPoints",
+      "parameters": "p, height",
+      "properties": [
+        {
+          "property": "geometry.vflip.xyxy_mask_roundtrip",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        },
+        {
+          "property": "geometry.vflip.boundary_xyxy_keypoints",
+          "status": "pass",
+          "budget": 1000,
+          "generated_calls": 1000,
+          "directed_calls": 4,
+          "counterexample": null
+        }
+      ],
+      "note": "p=1 for exact tests"
+    },
+    {
+      "name": "RandomZoomOut",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "side_range, p",
+      "properties": [
+        {
+          "property": "geometry.zoom_out.fixed_side_shape",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "Resize",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "size, interpolation",
+      "properties": [
+        {
+          "property": "geometry.resize.nearest_reference",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        },
+        {
+          "property": "geometry.resize.boundary_nearest_reference",
+          "status": "pass",
+          "budget": 1000,
+          "generated_calls": 1000,
+          "directed_calls": 4,
+          "counterexample": null
+        }
+      ],
+      "note": "antialias=None for nearest"
+    },
+    {
+      "name": "ScaleJitter",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "target_size, scale_range, interpolation",
+      "properties": [
+        {
+          "property": "geometry.scale_jitter.fixed_scale_square",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "TenCrop",
+      "group": "geometry",
+      "inputs": "CPU Tensor",
+      "parameters": "size, vertical_flip",
+      "properties": [
+        {
+          "property": "geometry.ten_crop.exact_views",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ColorJitter",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "brightness",
+      "properties": [
+        {
+          "property": "color.jitter.fixed_half_brightness",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "Grayscale",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "num_output_channels",
+      "properties": [
+        {
+          "property": "color.grayscale.luminance",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 162,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomAdjustSharpness",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "sharpness_factor, p",
+      "properties": [
+        {
+          "property": "color.adjust_sharpness.identity_factor",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomAutocontrast",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "p",
+      "properties": [
+        {
+          "property": "color.autocontrast.disabled_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomChannelPermutation",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "channel count",
+      "properties": [
+        {
+          "property": "color.channel_permutation.bijection",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomEqualize",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "p",
+      "properties": [
+        {
+          "property": "color.equalize.disabled_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomGrayscale",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "p",
+      "properties": [
+        {
+          "property": "color.random_grayscale.enabled_luminance",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomInvert",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "p",
+      "properties": [
+        {
+          "property": "color.invert.enabled_complement",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 162,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomPhotometricDistort",
+      "group": "color",
+      "inputs": "CPU Tensor",
+      "parameters": "p",
+      "properties": [
+        {
+          "property": "color.photometric_distort.disabled_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomPosterize",
+      "group": "color",
+      "inputs": "CPU Tensor uint8",
+      "parameters": "bits, p",
+      "properties": [
+        {
+          "property": "color.posterize.bitmask_reference",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomSolarize",
+      "group": "color",
+      "inputs": "CPU Tensor uint8",
+      "parameters": "threshold, p",
+      "properties": [
+        {
+          "property": "color.solarize.threshold_reference",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RGB",
+      "group": "color",
+      "inputs": "CPU Tensor RGB",
+      "parameters": "none",
+      "properties": [
+        {
+          "property": "color.rgb.rgb_passthrough",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 128,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ConvertImageDtype",
+      "group": "misc",
+      "inputs": "CPU Tensor",
+      "parameters": "dtype",
+      "properties": [
+        {
+          "property": "misc.convert_image_dtype.uint8_to_float",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "GaussianBlur",
+      "group": "misc",
+      "inputs": "CPU Tensor",
+      "parameters": "kernel_size",
+      "properties": [
+        {
+          "property": "misc.gaussian_blur.unit_kernel_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "GaussianNoise",
+      "group": "misc",
+      "inputs": "CPU Tensor",
+      "parameters": "sigma, clip",
+      "properties": [
+        {
+          "property": "misc.gaussian_noise.zero_sigma_identity",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "Identity",
+      "group": "misc",
+      "inputs": "CPU Tensor, tv_tensors.Image",
+      "parameters": "none",
+      "properties": [
+        {
+          "property": "misc.identity.value_and_type",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "Lambda",
+      "group": "misc",
+      "inputs": "tv_tensors.Image with plain value",
+      "parameters": "lambd, types",
+      "properties": [
+        {
+          "property": "misc.lambda.type_selective",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "LinearTransformation",
+      "group": "misc",
+      "inputs": "CPU Tensor",
+      "parameters": "transformation_matrix, mean_vector",
+      "properties": [
+        {
+          "property": "misc.linear_transformation.exact_formula",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 90,
+          "directed_calls": 2,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "Normalize",
+      "group": "misc",
+      "inputs": "CPU Tensor",
+      "parameters": "mean, std",
+      "properties": [
+        {
+          "property": "misc.normalize.exact_formula",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "SanitizeBoundingBoxes",
+      "group": "misc",
+      "inputs": "BoundingBoxes, labels",
+      "parameters": "min_size, min_area",
+      "properties": [
+        {
+          "property": "misc.sanitize_bboxes.filters_invalid_and_labels",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 64,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "SanitizeKeyPoints",
+      "group": "misc",
+      "inputs": "KeyPoints",
+      "parameters": "canvas_size",
+      "properties": [
+        {
+          "property": "misc.sanitize_keypoints.filters_outside",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 81,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ToDtype",
+      "group": "misc",
+      "inputs": "CPU Tensor",
+      "parameters": "dtype, scale",
+      "properties": [
+        {
+          "property": "misc.to_dtype.scale_and_cast",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "CutMix",
+      "group": "augmentation",
+      "inputs": "CPU image batch and one-hot labels",
+      "parameters": "num_classes",
+      "properties": [
+        {
+          "property": "augmentation.cutmix.batch_label_invariants",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": "CPU batch"
+    },
+    {
+      "name": "JPEG",
+      "group": "augmentation",
+      "inputs": "CPU uint8 image batch",
+      "parameters": "quality",
+      "properties": [
+        {
+          "property": "augmentation.jpeg.shape_dtype_range",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "MixUp",
+      "group": "augmentation",
+      "inputs": "CPU image batch and one-hot labels",
+      "parameters": "num_classes",
+      "properties": [
+        {
+          "property": "augmentation.mixup.convex_and_labels",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomErasing",
+      "group": "augmentation",
+      "inputs": "CPU Tensor",
+      "parameters": "p, scale, ratio, value",
+      "properties": [
+        {
+          "property": "augmentation.random_erasing.erases_pixels",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "AugMix",
+      "group": "auto_augmentation",
+      "inputs": "CPU Tensor RGB",
+      "parameters": "severity",
+      "properties": [
+        {
+          "property": "auto_augmentation.augmix.valid_output",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "AutoAugment",
+      "group": "auto_augmentation",
+      "inputs": "CPU Tensor RGB",
+      "parameters": "policy",
+      "properties": [
+        {
+          "property": "auto_augmentation.auto_augment.valid_output",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 147,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandAugment",
+      "group": "auto_augmentation",
+      "inputs": "CPU Tensor RGB",
+      "parameters": "num_ops, magnitude",
+      "properties": [
+        {
+          "property": "auto_augmentation.rand_augment.valid_output",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "TrivialAugmentWide",
+      "group": "auto_augmentation",
+      "inputs": "CPU Tensor RGB",
+      "parameters": "num_magnitude_bins",
+      "properties": [
+        {
+          "property": "auto_augmentation.trivial.valid_output",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "Compose",
+      "group": "container",
+      "inputs": "CPU Tensor",
+      "parameters": "transforms order",
+      "properties": [
+        {
+          "property": "container.compose.ordered_application",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomApply",
+      "group": "container",
+      "inputs": "CPU Tensor",
+      "parameters": "transforms, p",
+      "properties": [
+        {
+          "property": "container.random_apply.extreme_probabilities",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomChoice",
+      "group": "container",
+      "inputs": "CPU Tensor",
+      "parameters": "transforms, p",
+      "properties": [
+        {
+          "property": "container.random_choice.one_hot_selection",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "RandomOrder",
+      "group": "container",
+      "inputs": "CPU Tensor",
+      "parameters": "transforms",
+      "properties": [
+        {
+          "property": "container.random_order.permutation_membership",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ClampBoundingBoxes",
+      "group": "meta",
+      "inputs": "BoundingBoxes",
+      "parameters": "clamping_mode",
+      "properties": [
+        {
+          "property": "meta.clamp_bboxes.within_canvas",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 162,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ClampKeyPoints",
+      "group": "meta",
+      "inputs": "KeyPoints",
+      "parameters": "canvas_size",
+      "properties": [
+        {
+          "property": "meta.clamp_keypoints.within_canvas",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 81,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ConvertBoundingBoxFormat",
+      "group": "meta",
+      "inputs": "BoundingBoxes",
+      "parameters": "format",
+      "properties": [
+        {
+          "property": "meta.convert_bboxes.exact_format_math",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "SetClampingMode",
+      "group": "meta",
+      "inputs": "BoundingBoxes",
+      "parameters": "clamping_mode",
+      "properties": [
+        {
+          "property": "meta.set_clamping_mode.attribute_only",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 243,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "PILToTensor",
+      "group": "type_conversion",
+      "inputs": "PIL RGB/L",
+      "parameters": "none",
+      "properties": [
+        {
+          "property": "type_conversion.pil_to_tensor.values",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 128,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ToImage",
+      "group": "type_conversion",
+      "inputs": "CPU Tensor",
+      "parameters": "none",
+      "properties": [
+        {
+          "property": "type_conversion.to_image.wraps_without_changes",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 128,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ToPILImage",
+      "group": "type_conversion",
+      "inputs": "CPU Tensor uint8",
+      "parameters": "mode",
+      "properties": [
+        {
+          "property": "type_conversion.to_pil_image.values",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 128,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ToPureTensor",
+      "group": "type_conversion",
+      "inputs": "tv_tensors.Image",
+      "parameters": "none",
+      "properties": [
+        {
+          "property": "type_conversion.to_pure_tensor.unwraps",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "UniformTemporalSubsample",
+      "group": "temporal",
+      "inputs": "CPU video Tensor",
+      "parameters": "num_samples",
+      "properties": [
+        {
+          "property": "temporal.uniform_subsample.frame_provenance",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 300,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    },
+    {
+      "name": "ToTensor",
+      "group": "deprecated",
+      "inputs": "PIL RGB/L",
+      "parameters": "none",
+      "properties": [
+        {
+          "property": "deprecated.to_tensor.pil_conversion",
+          "status": "pass",
+          "budget": 300,
+          "generated_calls": 128,
+          "directed_calls": 0,
+          "counterexample": null
+        }
+      ],
+      "note": ""
+    }
+  ]
+}
