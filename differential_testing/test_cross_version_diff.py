@@ -1,9 +1,12 @@
+from copy import deepcopy
+import inspect
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import torch
 
@@ -12,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import cross_version_diff as differential
 from cross_version_diff import (  # noqa: E402
     build_snapshot,
     diff_snapshots,
@@ -82,6 +86,49 @@ class CrossVersionDiffTest(unittest.TestCase):
         inputs = make_inputs()
         self.assertEqual(set(inputs), {"checkerboard_11x13", "gradient_8x8", "pattern_16x20"})
         self.assertEqual(tuple(inputs["checkerboard_11x13"].shape), (3, 11, 13))
+
+    def test_native_snapshot_omits_antialias_in_every_resize_recipe(self):
+        resize = differential.v2.Resize
+        crop = differential.v2.RandomResizedCrop
+        with patch.object(differential.v2, "Resize", wraps=resize) as resize_calls:
+            with patch.object(differential.v2, "RandomResizedCrop", wraps=crop) as crop_calls:
+                recipes = build_snapshot(differential.NATIVE_DEFAULT)
+        self.assertEqual(len(recipes), 30)
+        self.assertEqual(resize_calls.call_count, 2)
+        self.assertEqual(crop_calls.call_count, 1)
+        for call in resize_calls.call_args_list + crop_calls.call_args_list:
+            self.assertNotIn("antialias", call.kwargs)
+
+    def test_diff_rejects_snapshots_of_different_input_batches(self):
+        before = {"inputs": {"image": {"sha256": "before"}}, "recipes": {}}
+        after = deepcopy(before)
+        after["inputs"]["image"]["sha256"] = "after"
+        with self.assertRaisesRegex(ValueError, "input signatures"):
+            diff_snapshots(before, after)
+
+    def test_cli_writes_one_native_snapshot_and_reports_actual_versions(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "results"
+            path = output / "native.json"
+            subprocess.run(
+                [sys.executable, str(SCRIPT), "--snapshot", str(path)],
+                check=True, capture_output=True, encoding="utf-8",
+            )
+            self.assertEqual(list(output.iterdir()), [path])
+            snapshot = load_snapshot(path)
+            self.assertEqual(snapshot["meta"]["antialias"], "default")
+            self.assertEqual(snapshot["meta"]["torchvision_version"], differential.torchvision.__version__)
+            for cls in (differential.v2.Resize, differential.v2.RandomResizedCrop):
+                default = inspect.signature(cls).parameters["antialias"].default
+                self.assertEqual(snapshot["meta"]["antialias_defaults"][cls.__name__], repr(default))
+            self.assertEqual(snapshot["inputs"], {key: signature(img) for key, img in make_inputs().items()})
+            self.assertEqual(len(snapshot["recipes"]), 30)
+            comparison = subprocess.run(
+                [sys.executable, str(SCRIPT), "--diff", str(path), str(path)],
+                check=True, capture_output=True, encoding="utf-8",
+            )
+            self.assertIn(differential.torchvision.__version__, comparison.stdout)
+            self.assertIn("0 / 30", comparison.stdout)
 
     def test_cli_writes_snapshots_and_diff(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -9,11 +9,12 @@
 | 文件 | 内容 |
 | --- | --- |
 | `cross_version_diff.py` | 差分测试框架，提供确定性输入、变换配方、`build_snapshot`/`signature`/`diff_snapshots`/`pixelwise_max_abs_diff` 与命令行入口 |
-| `test_cross_version_diff.py` | 10 项单元测试，覆盖快照确定性、黄金基线回归、antialias 差异命中、非敏感配方不变、报告数值复现、签名稳定性、CLI、同参数逐像素对照和输出元数据变化 |
+| `test_cross_version_diff.py` | 13 项单元测试，覆盖快照确定性、黄金基线回归、antialias 差异命中、非敏感配方不变、报告数值复现、签名稳定性、CLI、同参数逐像素对照、输出元数据变化和原生默认值快照 |
 | `requirements.txt` | 无新增 pip 依赖（运行依赖任意已安装的 torch/torchvision） |
 | `evidence/snapshot-antialias-none.json` | 代表 v0.16.2 语义（`antialias=None`）的完整快照 |
 | `evidence/snapshot-antialias-true.json` | 代表 v0.17.2 及之后语义（`antialias=True`）的完整快照，兼作黄金基线 |
 | `evidence/diff-antialias-none-vs-true.json` | 两份快照的逐项差异与逐像素最大绝对差 |
+| `evidence/native-default/` | 两个历史发行版的原生默认快照及实际输出差分报告 |
 | `evidence/test-run.txt` | 单元测试记录 |
 
 ## 安装与运行
@@ -31,11 +32,27 @@ python -m unittest discover -s differential_testing -p "test_*.py" -v
 python differential_testing/cross_version_diff.py --diff a.json b.json
 ```
 
-## 为什么用 antialias 代表跨版本语义
+## 两个历史发行版的原生默认值对照
 
-本机只安装了 torchvision 0.29.1，无法执行 0.15/0.16/0.17 的二进制（旧版要求 Python ≤ 3.12）。仓库静态分析（`compare_transforms.py` 与 [course-report-draft.md](../course-report-draft.md)）已经定位到唯一一条真实的语义变更：从 `v0.16.2` 到 `v0.17.2`，`Resize` 与 `RandomResizedCrop` 的 `antialias` 默认值由 `'warn'` 变为 `True`。其中 `'warn'` 对 Tensor 输入等价于关闭抗锯齿（即 `None`）。
+在两个独立的 Windows x64 CPU 环境中安装对应的 PyTorch 和 TorchVision。实验使用 Python 3.11.18、NumPy 1.26.4 和 Pillow 11.3.0。下面从仓库根目录运行 PowerShell 命令。
 
-因此本模块把版本语义参数化：`antialias=None` 代表 v0.16.2 生效语义，`antialias=True` 代表 v0.17.2 及之后的语义。在同一安装版本上分别以两种语义运行同一批输入再 diff，即可**复现这次真实的历史语义变更**。若要跨二进制版本对照，只需在装有旧版 torchvision 的环境里运行同一脚本生成快照，再 `--diff`。
+```powershell
+py -3.11 -m venv .venv-tv016
+py -3.11 -m venv .venv-tv017
+.\.venv-tv016\Scripts\python.exe -m pip install torch==2.1.2+cpu torchvision==0.16.2+cpu --index-url https://download.pytorch.org/whl/cpu
+.\.venv-tv017\Scripts\python.exe -m pip install torch==2.2.2+cpu torchvision==0.17.2+cpu --index-url https://download.pytorch.org/whl/cpu
+.\.venv-tv016\Scripts\python.exe -m pip install numpy==1.26.4 pillow==11.3.0
+.\.venv-tv017\Scripts\python.exe -m pip install numpy==1.26.4 pillow==11.3.0
+.\.venv-tv016\Scripts\python.exe differential_testing/cross_version_diff.py --snapshot differential_testing/evidence/native-default/torchvision-0.16.2.json
+.\.venv-tv017\Scripts\python.exe differential_testing/cross_version_diff.py --snapshot differential_testing/evidence/native-default/torchvision-0.17.2.json
+.\.venv-tv017\Scripts\python.exe differential_testing/cross_version_diff.py --diff differential_testing/evidence/native-default/torchvision-0.16.2.json differential_testing/evidence/native-default/torchvision-0.17.2.json
+```
+
+`--snapshot PATH` 只运行当前安装版本，构造缩放变换时省略 `antialias`，其余配方保持固定。0.16.2 会发出默认行为变更提示。快照记录实际安装版本、构造函数的默认值、各配方使用的种子以及输入签名。比较两份原生快照时会核对输入签名。
+
+实测两个环境的 3 张输入张量签名逐项一致。30 个配方与输入组合中有 **9 项输出变化、21 项完全相同**。变化集中在 `Resize`、`RandomResizedCrop` 和包含 `Resize` 的组合配方，输出尺寸和 dtype 均一致。两版的原生默认结果还分别与各自环境中显式传入 `False` 和 `True` 时逐项一致。比较按输出字节、尺寸和 dtype 判断，表格中的统计量差值四舍五入到六位小数。
+
+[0.16.2 快照](evidence/native-default/torchvision-0.16.2.json) · [0.17.2 快照](evidence/native-default/torchvision-0.17.2.json) · [跨版本差分报告](evidence/native-default/comparison.md)
 
 ## 输入批与配方
 
@@ -47,7 +64,7 @@ python differential_testing/cross_version_diff.py --diff a.json b.json
 
 配方覆盖八个几何变换类，随机项统一在 `torch.manual_seed(0)` 下执行：`resize`、`randomresizedcrop`、`centercrop`、`randomcrop`、`randomhorizontalflip`、`randomverticalflip`、`pad`、`randomrotation`、`randomaffine`、`compose_flip_resize`。其中只有 resize 族（`resize`、`randomresizedcrop`、`compose_flip_resize`）受 antialias 影响，其余配方对 antialias 不敏感，用作“应保持不变”的对照。
 
-## 真实结果
+## 同一环境显式切换 antialias 的结果
 
 在 Python 3.14.4、torch 2.14.0+cpu、torchvision 0.29.1+cpu 下运行：
 
@@ -58,11 +75,11 @@ python differential_testing/cross_version_diff.py --diff a.json b.json
 
 完整逐项结果见 `evidence/diff-antialias-none-vs-true.json`，快照见 `evidence/snapshot-antialias-*.json`。`snapshot-antialias-true.json` 兼作语义回归基线：单元测试 `test_snapshot_matches_golden_baseline` 断言当前版本重跑结果与基线逐字节一致，未来若 torchvision 改变 resize 行为，该测试会失败以提示回归。
 
-独立运行测试：
+完整差分套件含 0.29.1 快照的精确基线比较，在对应基线环境运行。两个历史环境也可以分别运行原生快照相关测试，给同一条命令追加 `-k native -k different_input`。
 
 ```text
 python -m unittest discover -s differential_testing -p "test_*.py" -v
-Ran 10 tests
+Ran 13 tests
 OK
 ```
 

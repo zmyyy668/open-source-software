@@ -1,23 +1,12 @@
-"""跨版本差分测试：同一批输入在不同语义配置下运行并 diff 实际输出。
-
-本模块对应“跨版本差分测试”方向：固定一批与版本无关的确定性输入，用固定随机种子
-跑一组变换配方，把每个输出做成可复现的“快照”（形状、统计量与原始字节 SHA-256），
-再对两份快照逐项 diff。它同时是一个语义回归测试套件——把某一版本的快照固化为
-基线后，任何行为变化都会在 diff 或单元测试中暴露。
-
-本机只安装了 torchvision 0.29.1，无法执行 0.15/0.16/0.17 的二进制。因此本模块把
-版本语义参数化：仓库静态分析已发现从 `v0.16.2` 到 `v0.17.2`，`Resize` 与
-`RandomResizedCrop` 的 `antialias` 默认值由 `'warn'`（对 Tensor 等价于关闭，即
-`None`）变为 `True`。用 `--antialias none` 与 `--antialias true` 分别生成代表新旧
-语义的快照再 diff，即可在同一安装版本上复现这次真实的历史语义变更。跨版本二进制
-对照只需在另一版本环境里运行同一脚本并 `--diff`。
-"""
+"""对照 TorchVision 变换的原生版本快照或同环境 antialias 参数实验。"""
 from __future__ import annotations
 
+import argparse
 import hashlib
+from importlib.metadata import version
+import inspect
 import json
 import platform
-import sys
 from pathlib import Path
 
 import torch
@@ -27,6 +16,8 @@ from torchvision.transforms.v2 import InterpolationMode
 
 
 HERE = Path(__file__).resolve().parent
+NATIVE_DEFAULT = object()
+SEED = 0
 
 
 # --------------------------------------------------------------------------- #
@@ -60,13 +51,15 @@ def make_inputs():
 # 变换配方：builder(antialias) -> transform；随机项在 build_snapshot 内统一设种子
 # --------------------------------------------------------------------------- #
 def _resize(antialias):
-    return v2.Resize((4, 5), interpolation=InterpolationMode.BILINEAR, antialias=antialias)
+    options = {} if antialias is NATIVE_DEFAULT else {"antialias": antialias}
+    return v2.Resize((4, 5), interpolation=InterpolationMode.BILINEAR, **options)
 
 
 def _randomresizedcrop(antialias):
+    options = {} if antialias is NATIVE_DEFAULT else {"antialias": antialias}
     return v2.RandomResizedCrop(
         (8, 10), scale=(0.3, 1.0), ratio=(0.7, 1.3),
-        interpolation=InterpolationMode.BILINEAR, antialias=antialias,
+        interpolation=InterpolationMode.BILINEAR, **options,
     )
 
 
@@ -104,19 +97,20 @@ def signature(tensor):
     }
 
 
-def build_snapshot(antialias):
+def build_snapshot(antialias, *, inputs=None):
     """对全部输入×配方运行一次，返回 {key: signature} 的 recipes 字典。"""
-    inputs = make_inputs()
+    if inputs is None:
+        inputs = make_inputs()
     recipes = {}
     for rname, builder in RECIPES.items():
-        torch.manual_seed(0)
+        torch.manual_seed(SEED)
         transform = builder(antialias)
         for iname, img in inputs.items():
             recipes[f"{rname}|{iname}"] = signature(transform(img))
     return recipes
 
 
-def save_snapshot(path, recipes, antialias):
+def save_snapshot(path, recipes, antialias, *, inputs=None):
     snapshot = {
         "meta": {
             "tool": "cross-version differential testing",
@@ -127,7 +121,22 @@ def save_snapshot(path, recipes, antialias):
         },
         "recipes": recipes,
     }
-    Path(path).write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if antialias is NATIVE_DEFAULT:
+        snapshot["meta"].update(
+            antialias="default",
+            antialias_defaults={
+                cls.__name__: repr(inspect.signature(cls).parameters["antialias"].default)
+                for cls in (v2.Resize, v2.RandomResizedCrop)
+            },
+            seed_per_recipe=SEED,
+            device="cpu",
+            platform=f"{platform.system()} {platform.machine()}",
+            numpy_version=version("numpy"),
+            pillow_version=version("pillow"),
+        )
+        snapshot["inputs"] = {name: signature(tensor) for name, tensor in inputs.items()}
+    Path(path).write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
+                         encoding="utf-8", newline="\n")
     return snapshot
 
 
@@ -137,6 +146,8 @@ def load_snapshot(path):
 
 def diff_snapshots(snapshot_a, snapshot_b):
     """比较两份快照，返回逐项差异列表。"""
+    if "inputs" in snapshot_a and "inputs" in snapshot_b and snapshot_a["inputs"] != snapshot_b["inputs"]:
+        raise ValueError("snapshot input signatures differ")
     a = snapshot_a["recipes"]
     b = snapshot_b["recipes"]
     diffs = []
@@ -170,11 +181,11 @@ def pixelwise_max_abs_diff(antialias_a, antialias_b):
     inputs = make_inputs()
     result = {}
     for rname in ("resize", "randomresizedcrop"):
-        torch.manual_seed(0)
+        torch.manual_seed(SEED)
         ta = RECIPES[rname](antialias_a)
         outputs_a = {name: ta(img) for name, img in inputs.items()}
         # Replay the same draws in input order, as in the two snapshots.
-        torch.manual_seed(0)
+        torch.manual_seed(SEED)
         tb = RECIPES[rname](antialias_b)
         for iname, img in inputs.items():
             maximum = (outputs_a[iname] - tb(img)).abs().max()
@@ -185,11 +196,22 @@ def pixelwise_max_abs_diff(antialias_a, antialias_b):
 # --------------------------------------------------------------------------- #
 # 报告与命令行
 # --------------------------------------------------------------------------- #
-def format_markdown(diff, pixelwise):
-    lines = [
-        "# 跨版本差分测试报告",
-        "",
-        "逐项 diff（`antialias=none` 代表 v0.16.2 语义，`antialias=true` 代表 v0.17.2 语义）：",
+def format_markdown(diff, pixelwise, *, snapshots=None):
+    lines = ["# TorchVision 差分测试报告", ""]
+    if snapshots is None:
+        lines.append("在同一环境中比较显式传入 `antialias=None` 和 `antialias=True` 的输出。")
+    else:
+        for label, snapshot in zip(("基线", "对照"), snapshots):
+            meta = snapshot.get("meta", {})
+            lines.append(
+                f"- {label}为 TorchVision `{meta.get('torchvision_version', '未知')}`，"
+                f"PyTorch `{meta.get('torch_version', '未知')}`，"
+                f"antialias 模式为 `{meta.get('antialias', '未知')}`。"
+            )
+        before, after = snapshots
+        total = len(before["recipes"].keys() | after["recipes"].keys())
+        lines.extend(("", f"输出变化或缺失 **{len(diff)} / {total}** 项。"))
+    lines += [
         "",
         "| 项 | 变化 | mean 差 | min 差 | max 差 |",
         "| --- | --- | --- | --- | --- |",
@@ -204,33 +226,47 @@ def format_markdown(diff, pixelwise):
                 f"| {key} | {reason} | {d['mean_delta']} | {d['min_delta']} | {d['max_delta']} |")
         else:
             lines.append(f"| {key} | {reason} | — | — | — |")
-    lines += [
-        "",
-        "resize 族配方逐像素最大绝对差（新旧语义）：",
-        "",
-        "| 项 | 最大绝对差 |",
-        "| --- | ---: |",
-    ]
-    for key, value in pixelwise.items():
-        key = key.replace("|", r"\|")
-        lines.append(f"| {key} | {value} |")
+    if pixelwise:
+        lines += [
+            "",
+            "resize 族配方逐像素最大绝对差",
+            "",
+            "| 项 | 最大绝对差 |",
+            "| --- | ---: |",
+        ]
+        for key, value in pixelwise.items():
+            key = key.replace("|", r"\|")
+            lines.append(f"| {key} | {value} |")
     return "\n".join(lines) + "\n"
 
 
 def main(argv=None):
-    argv = list(sys.argv[1:] if argv is None else argv)
-    out_dir = HERE / "evidence"
-    if "--out-dir" in argv:
-        out_dir = Path(argv[argv.index("--out-dir") + 1])
-    out_dir.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--snapshot", type=Path, metavar="PATH", help="save one snapshot with native antialias defaults")
+    mode.add_argument("--diff", type=Path, nargs=2, metavar=("BEFORE", "AFTER"), help="compare saved snapshots")
+    parser.add_argument("--out-dir", type=Path, default=HERE / "evidence", help="output for the paired antialias experiment")
+    args = parser.parse_args(argv)
 
-    if "--diff" in argv:
-        i = argv.index("--diff")
-        a, b = argv[i + 1], argv[i + 2]
-        diff = diff_snapshots(load_snapshot(a), load_snapshot(b))
-        print(format_markdown(diff, {}).rstrip())
+    if args.snapshot:
+        inputs = make_inputs()
+        recipes = build_snapshot(NATIVE_DEFAULT, inputs=inputs)
+        args.snapshot.parent.mkdir(parents=True, exist_ok=True)
+        save_snapshot(args.snapshot, recipes, NATIVE_DEFAULT, inputs=inputs)
+        print(f"原生默认参数快照已写入 {args.snapshot}")
         return 0
 
+    if args.diff:
+        try:
+            snapshots = tuple(load_snapshot(path) for path in args.diff)
+            diff = diff_snapshots(*snapshots)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(format_markdown(diff, {}, snapshots=snapshots).rstrip())
+        return 0
+
+    out_dir = args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
     none_recipes = build_snapshot(None)
     true_recipes = build_snapshot(True)
     snap_none = save_snapshot(out_dir / "snapshot-antialias-none.json", none_recipes, None)

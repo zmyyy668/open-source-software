@@ -1,7 +1,10 @@
 test_antialias_diff_detected_on_resize_family (test_cross_version_diff.CrossVersionDiffTest.test_antialias_diff_detected_on_resize_family) ... ok
 test_build_snapshot_is_deterministic (test_cross_version_diff.CrossVersionDiffTest.test_build_snapshot_is_deterministic) ... ok
+test_cli_writes_one_native_snapshot_and_reports_actual_versions (test_cross_version_diff.CrossVersionDiffTest.test_cli_writes_one_native_snapshot_and_reports_actual_versions) ... ok
 test_cli_writes_snapshots_and_diff (test_cross_version_diff.CrossVersionDiffTest.test_cli_writes_snapshots_and_diff) ... ok
+test_diff_rejects_snapshots_of_different_input_batches (test_cross_version_diff.CrossVersionDiffTest.test_diff_rejects_snapshots_of_different_input_batches) ... ok
 test_inputs_are_version_independent (test_cross_version_diff.CrossVersionDiffTest.test_inputs_are_version_independent) ... ok
+test_native_snapshot_omits_antialias_in_every_resize_recipe (test_cross_version_diff.CrossVersionDiffTest.test_native_snapshot_omits_antialias_in_every_resize_recipe) ... ok
 test_non_antialias_recipes_are_unchanged (test_cross_version_diff.CrossVersionDiffTest.test_non_antialias_recipes_are_unchanged) ... ok
 test_pixelwise_diff_is_zero_for_identical_settings (test_cross_version_diff.CrossVersionDiffTest.test_pixelwise_diff_is_zero_for_identical_settings) ... ok
 test_pixelwise_diff_reproduces_report_number (test_cross_version_diff.CrossVersionDiffTest.test_pixelwise_diff_reproduces_report_number) ... ok
@@ -11,6 +14,6 @@ test_snapshot_matches_golden_baseline (test_cross_version_diff.CrossVersionDiffT
 语义回归：当前版本的 antialias=true 快照应与固化基线逐字节一致。 ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 6.958s
+Ran 13 tests in 10.087s
 
 OK
