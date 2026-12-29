@@ -54,6 +54,19 @@ py -3.11 -m venv .venv-tv017
 
 [0.16.2 快照](evidence/native-default/torchvision-0.16.2.json) · [0.17.2 快照](evidence/native-default/torchvision-0.17.2.json) · [跨版本差分报告](evidence/native-default/comparison.md)
 
+## 生成升级兼容性报告
+
+命令行工具只需 Python 3.10 或以上版本的标准库。它按版本关联 AST 差异表和两份原生默认值快照。从仓库根目录运行：
+
+```text
+python differential_testing/compatibility_report.py --api-diff evidence/tagged-source/api-diff.csv --before differential_testing/evidence/native-default/torchvision-0.16.2.json --after differential_testing/evidence/native-default/torchvision-0.17.2.json --out repro-output/compatibility-report.md
+python -m unittest discover -s differential_testing -p "test_compatibility_report.py" -v
+```
+
+[生成示例](evidence/native-default/compatibility-report.md)列出了 2 项静态默认值变化及 9 项运行输出变化。报告将配方与其中使用的变换关联，并标记尚未关联的输出差异。
+
+对于这次升级，显式传入 `antialias=False` 可作为保留旧输出的迁移设置。两个 CPU 环境中的对照显示，0.16.2 的原生结果与该版本显式传入 `False` 的结果一致，0.17.2 的原生结果与该版本显式传入 `True` 的结果一致。另一次[同环境参数对照](evidence/diff-antialias-none-vs-true.json)展示了切换抗锯齿对这些输入的影响。迁移后可用实际项目的输入核对输出。
+
 ## 输入批与配方
 
 输入批为三个与版本无关的确定性张量（三通道 float32）：
