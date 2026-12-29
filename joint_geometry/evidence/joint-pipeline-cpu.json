@@ -1,0 +1,38 @@
+{
+  "python": "3.14.4",
+  "torch": "2.14.1+cpu",
+  "torchvision": "0.29.1+cpu",
+  "device": "cpu",
+  "pipeline": [
+    "RandomHorizontalFlip(p=1)",
+    "CenterCrop",
+    "Resize(NEAREST_EXACT)"
+  ],
+  "cases": 135,
+  "executed": 135,
+  "passed": 135,
+  "directed_cases": [
+    "clipped-and-removed",
+    "empty-target",
+    "overlapping-instances",
+    "full-canvas-box",
+    "single-pixel-canvas",
+    "downsample-drops-mask-pixel",
+    "single-pixel-output"
+  ],
+  "seeds": [
+    42,
+    2026
+  ],
+  "cases_per_seed": 64,
+  "coverage_among_passed_cases": {
+    "box_degenerate_after_crop": 55,
+    "box_partially_clipped": 86,
+    "empty_target": 22,
+    "multiple_instances": 87,
+    "nondegenerate_box_with_empty_mask": 10
+  },
+  "box_atol": 1e-05,
+  "case_set_sha256": "a9e1e81af806ea5999fe42a07c41ecad1a6f2c685b67423e086b9d919af610f2",
+  "failure": null
+}

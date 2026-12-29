@@ -38,6 +38,7 @@ Z3 测试会读取子进程的 UTF-8 输出。在 Windows PowerShell 中运行�
 | [Z3 几何变换符号验证](z3_extension/README.md) | `python -m pip install -r z3_extension/requirements.txt` | `python -m unittest discover -s z3_extension -v` |
 | [跨版本差分测试](differential_testing/README.md) | PyTorch 和 TorchVision。完整测试使用 Python 3.14.4、PyTorch 2.14.0+cpu、TorchVision 0.29.1+cpu 的快照基线。历史发行版各用独立的 CPU 环境。 | `python -m unittest discover -s differential_testing -v` |
 | [TorchVision v2 属性模糊测试](torchvision_v2_fuzz/README.md) | Python 3.14.4、PyTorch、TorchVision 和 Hypothesis。使用 `python -m pip install -r torchvision_v2_fuzz/requirements-lock.txt` 安装 CPU 环境。 | `python -m torchvision_v2_fuzz.test_harness -v` |
+| [图像与标注联合回归](joint_geometry/README.md) | PyTorch 2.14.1+cpu、TorchVision 0.29.1+cpu。复用属性模糊测试的锁定环境。 | `python -m unittest -v joint_geometry.test_regression` |
 
 ## v0.29.1 运行时功能模糊测试
 
