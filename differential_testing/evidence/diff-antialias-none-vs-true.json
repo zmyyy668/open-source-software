@@ -194,8 +194,8 @@
     "resize|checkerboard_11x13": 0.376587,
     "resize|gradient_8x8": 0.02849,
     "resize|pattern_16x20": 0.30306,
-    "randomresizedcrop|checkerboard_11x13": 0.9375,
-    "randomresizedcrop|gradient_8x8": 0.171875,
-    "randomresizedcrop|pattern_16x20": 0.30625
+    "randomresizedcrop|checkerboard_11x13": 0.0875,
+    "randomresizedcrop|gradient_8x8": 0.0,
+    "randomresizedcrop|pattern_16x20": 0.293712
   }
 }

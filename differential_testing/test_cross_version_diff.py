@@ -51,6 +51,27 @@ class CrossVersionDiffTest(unittest.TestCase):
         pixel = pixelwise_max_abs_diff(None, True)
         self.assertAlmostEqual(pixel["resize|checkerboard_11x13"], 0.3766, places=3)
 
+    def test_pixelwise_diff_is_zero_for_identical_settings(self):
+        pixel = pixelwise_max_abs_diff(True, True)
+        self.assertIn("randomresizedcrop|checkerboard_11x13", pixel)
+        for key, maximum in pixel.items():
+            with self.subTest(recipe=key):
+                self.assertEqual(maximum, 0.0)
+
+    def test_snapshot_detects_shape_and_dtype_changes_with_identical_bytes(self):
+        original = torch.arange(12, dtype=torch.float32).reshape(3, 4)
+        before = signature(original)
+        for field, output in (
+            ("shape", original.reshape(2, 6)),
+            ("dtype", original.view(torch.int32)),
+        ):
+            with self.subTest(field=field):
+                after = signature(output)
+                self.assertEqual(before["sha256"], after["sha256"])
+                diff = diff_snapshots({"recipes": {"case": before}}, {"recipes": {"case": after}})
+                self.assertEqual([row["key"] for row in diff], ["case"])
+                self.assertIn(f"{field} changed", diff[0]["reason"])
+
     def test_signature_is_stable(self):
         t = torch.arange(12, dtype=torch.float32).reshape(3, 4)
         self.assertEqual(signature(t), signature(t.clone()))

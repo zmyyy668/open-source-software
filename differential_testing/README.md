@@ -9,7 +9,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `cross_version_diff.py` | 差分测试框架，提供确定性输入、变换配方、`build_snapshot`/`signature`/`diff_snapshots`/`pixelwise_max_abs_diff` 与命令行入口 |
-| `test_cross_version_diff.py` | 8 项单元测试，覆盖快照确定性、黄金基线回归、antialias 差异命中、非敏感配方不变、报告数值复现、签名稳定性与 CLI |
+| `test_cross_version_diff.py` | 10 项单元测试，覆盖快照确定性、黄金基线回归、antialias 差异命中、非敏感配方不变、报告数值复现、签名稳定性、CLI、同参数逐像素对照和输出元数据变化 |
 | `requirements.txt` | 无新增 pip 依赖（运行依赖任意已安装的 torch/torchvision） |
 | `evidence/snapshot-antialias-none.json` | 代表 v0.16.2 语义（`antialias=None`）的完整快照 |
 | `evidence/snapshot-antialias-true.json` | 代表 v0.17.2 及之后语义（`antialias=True`）的完整快照，兼作黄金基线 |
@@ -54,13 +54,15 @@ python differential_testing/cross_version_diff.py --diff a.json b.json
 - 逐项 diff 命中的变化**只出现在 resize 族**（`resize`、`randomresizedcrop`、`compose_flip_resize`），其余 7 个配方全部不变，符合预期。
 - `resize|checkerboard_11x13` 的逐像素最大绝对差为 **0.376587**，与报告 [course-report-draft.md](../course-report-draft.md) 4.3 节记录的 0.3766 一致，复现了 `antialias` 默认值变更对下采样输出的具体影响。
 
+计算逐像素差时，两组参数按相同的随机序列执行，确保每个输入使用相同的裁剪位置。棋盘格的 `RandomResizedCrop` 最大绝对像素差为 **0.0875**。
+
 完整逐项结果见 `evidence/diff-antialias-none-vs-true.json`，快照见 `evidence/snapshot-antialias-*.json`。`snapshot-antialias-true.json` 兼作语义回归基线：单元测试 `test_snapshot_matches_golden_baseline` 断言当前版本重跑结果与基线逐字节一致，未来若 torchvision 改变 resize 行为，该测试会失败以提示回归。
 
 独立运行测试：
 
 ```text
 python -m unittest discover -s differential_testing -p "test_*.py" -v
-Ran 8 tests
+Ran 10 tests
 OK
 ```
 

@@ -144,7 +144,13 @@ def diff_snapshots(snapshot_a, snapshot_b):
         sa, sb = a.get(key), b.get(key)
         if sa is None or sb is None:
             diffs.append({"key": key, "changed": True, "reason": "missing in one snapshot"})
-        elif sa["sha256"] != sb["sha256"]:
+            continue
+        metadata_changes = [
+            f"{field} changed: {sa.get(field)} → {sb.get(field)}"
+            for field in ("shape", "dtype")
+            if sa.get(field) != sb.get(field)
+        ]
+        if metadata_changes or sa["sha256"] != sb["sha256"]:
             diffs.append({
                 "key": key,
                 "changed": True,
@@ -154,6 +160,8 @@ def diff_snapshots(snapshot_a, snapshot_b):
                 "before": {k: sa[k] for k in ("mean", "min", "max", "std", "sha256")},
                 "after": {k: sb[k] for k in ("mean", "min", "max", "std", "sha256")},
             })
+            if metadata_changes:
+                diffs[-1]["reason"] = ", ".join(metadata_changes)
     return diffs
 
 
@@ -164,10 +172,13 @@ def pixelwise_max_abs_diff(antialias_a, antialias_b):
     for rname in ("resize", "randomresizedcrop"):
         torch.manual_seed(0)
         ta = RECIPES[rname](antialias_a)
+        outputs_a = {name: ta(img) for name, img in inputs.items()}
+        # Replay the same draws in input order, as in the two snapshots.
         torch.manual_seed(0)
         tb = RECIPES[rname](antialias_b)
         for iname, img in inputs.items():
-            result[f"{rname}|{iname}"] = round(float((ta(img) - tb(img)).abs().max()), 6)
+            maximum = (outputs_a[iname] - tb(img)).abs().max()
+            result[f"{rname}|{iname}"] = round(float(maximum), 6)
     return result
 
 
@@ -186,11 +197,13 @@ def format_markdown(diff, pixelwise):
     for d in diff:
         if not d.get("changed"):
             continue
+        key = d["key"].replace("|", r"\|")
+        reason = f"是（{d['reason']}）" if "reason" in d else "是"
         if "mean_delta" in d:
             lines.append(
-                f"| {d['key']} | 是 | {d['mean_delta']} | {d['min_delta']} | {d['max_delta']} |")
+                f"| {key} | {reason} | {d['mean_delta']} | {d['min_delta']} | {d['max_delta']} |")
         else:
-            lines.append(f"| {d['key']} | 是（{d['reason']}） | — | — | — |")
+            lines.append(f"| {key} | {reason} | — | — | — |")
     lines += [
         "",
         "resize 族配方逐像素最大绝对差（新旧语义）：",
@@ -199,6 +212,7 @@ def format_markdown(diff, pixelwise):
         "| --- | ---: |",
     ]
     for key, value in pixelwise.items():
+        key = key.replace("|", r"\|")
         lines.append(f"| {key} | {value} |")
     return "\n".join(lines) + "\n"
 
